@@ -1,0 +1,88 @@
+# Replace this file with working PersistentVolume, PersistentVolumeClaim,
+# Deployment, and Service resources.
+#
+# Required PersistentVolume:
+#   name: mongodb-pv
+#   volume source: spec.nfs
+#   Replace the NFS server and export path with values for your environment.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mongodb-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  nfs:
+    server: 192.168.1.1
+    path: /opt/data
+---
+# Required PersistentVolumeClaim:
+#   name: mongodb-pvc
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-pvc
+spec:
+  resources:
+    requests:
+      storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  volumeName: mongodb-pv
+---
+# Required Deployment:
+#   name: mongodb-deployment
+#   image: an official MongoDB image
+#   containerPort: 27017
+#   mount mongodb-pvc at /data/db
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: connect4
+  template:
+    metadata:
+      labels:
+        app: connect4
+    spec:
+      #I got the securityContext part from Joe, another student in the class
+      securityContext:
+        fsGroup: 999
+        runAsUser: 999
+      containers:
+      - name: mongo
+        image: mongo:latest
+        ports:
+          - containerPort: 27017
+        volumeMounts:
+          - name: mongodb-pv
+            mountPath: /data/db
+      volumes:
+        - name: mongodb-pv
+          persistentVolumeClaim:
+            claimName: mongodb-pvc
+---
+# Required Service:
+#   name: mongodb-service
+#   type: ClusterIP
+#   port: 27017
+#   targetPort: 27017
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+spec:
+  selector:
+    app: connect4
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 27017
+      targetPort: 27017
