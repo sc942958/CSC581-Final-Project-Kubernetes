@@ -13,7 +13,7 @@ spec:
         app: connect4
     spec:
       containers:
-        - name: webServer
+        - name: web-server
           # Build docker/Dockerfile, push it to your public Docker Hub
           # repository, and replace YOUR_DOCKERHUB_USERNAME below.
           image: sethconley981/csc581-project-web-server:latest
