@@ -33,6 +33,6 @@ app.use('/stats', stats);
 app.use(verifyJWT);
 app.use('/home', home);
 
-app.listen(port, function () {
+app.listen(port, "0.0.0.0", function () {
     console.log("The server is up");
 });
