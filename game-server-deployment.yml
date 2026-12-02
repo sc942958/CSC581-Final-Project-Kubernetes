@@ -16,7 +16,7 @@ spec:
         - name: game-server
           # Build docker/Dockerfile, push it to your public Docker Hub
           # repository, and replace YOUR_DOCKERHUB_USERNAME below.
-          image: sethconley981/csc581-project-game-server:1.0
+          image: sethconley981/csc581-project-game-server:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
